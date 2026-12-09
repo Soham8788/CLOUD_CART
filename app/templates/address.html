@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Delivery Address | CloudCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .address-wrapper {
+            max-width: 750px;
+            margin: 50px auto;
+            padding: 30px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,.08);
+        }
+        .address-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        .address-field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .address-field.full {
+            grid-column: 1 / -1;
+        }
+        .address-field label {
+            font-weight: 600;
+            color: #333;
+        }
+        .address-field input {
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .address-submit {
+            margin-top: 24px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #6c4ce4;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        @media(max-width:600px) {
+            .address-grid {
+                grid-template-columns: 1fr;
+            }
+            .address-field.full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="address-wrapper">
+
+    <h1>Delivery Address</h1>
+    <p>Enter the address where you want your order delivered.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('checkout.add_address') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="address-grid">
+
+            <div class="address-field full">
+                <label>Full Name *</label>
+                <input type="text" name="full_name" maxlength="150" required>
+            </div>
+
+            <div class="address-field full">
+                <label>Phone Number *</label>
+                <input type="tel" name="phone" maxlength="20" required>
+            </div>
+
+            <div class="address-field full">
+                <label>Address Line 1 *</label>
+                <input type="text" name="address_line1" maxlength="255" required>
+            </div>
+
+            <div class="address-field full">
+                <label>Address Line 2</label>
+                <input type="text" name="address_line2" maxlength="255">
+            </div>
+
+            <div class="address-field">
+                <label>City *</label>
+                <input type="text" name="city" maxlength="100" required>
+            </div>
+
+            <div class="address-field">
+                <label>State *</label>
+                <input type="text" name="state" maxlength="100" required>
+            </div>
+
+            <div class="address-field">
+                <label>Postal Code *</label>
+                <input type="text" name="postal_code" maxlength="20" required>
+            </div>
+
+            <div class="address-field">
+                <label>Country *</label>
+                <input type="text" name="country" value="India" maxlength="100" required>
+            </div>
+
+        </div>
+
+        <button type="submit" class="address-submit">
+            Save Delivery Address
+        </button>
+    </form>
+
+    <p><a href="{{ url_for('cart.view_cart') }}">← Back to Cart</a></p>
+
+</div>
+
+</body>
+</html>

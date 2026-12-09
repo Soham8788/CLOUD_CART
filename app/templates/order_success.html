@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed | CloudCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .success-wrapper {
+            max-width: 650px;
+            margin: 70px auto;
+            padding: 40px 25px;
+            text-align: center;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,.08);
+        }
+        .success-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 20px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #e8f8ee;
+            color: #18864b;
+            font-size: 38px;
+        }
+        .order-details {
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f7fc;
+            border-radius: 12px;
+            text-align: left;
+            line-height: 2;
+        }
+        .home-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 13px 25px;
+            border-radius: 8px;
+            background: #6c4ce4;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="success-wrapper">
+
+    <div class="success-icon">✓</div>
+
+    <h1>Thank You for Your Order!</h1>
+    <p>Your order has been successfully placed with CloudCart.</p>
+
+    <div class="order-details">
+        <strong>Order ID:</strong> #{{ order_id }}<br>
+        <strong>Order Total:</strong> ₹{{ "%.2f"|format(total|float) }}<br>
+        <strong>Payment Method:</strong> {{ payment_method }}<br>
+        <strong>Payment Status:</strong> {{ payment_status|upper }}<br>
+        <strong>Reference:</strong> {{ transaction_reference }}
+    </div>
+
+    {% if payment_method == "COD" %}
+        <p>Pay when your order is delivered.</p>
+    {% else %}
+        <p>This is a simulated payment confirmation. No actual money was transferred.</p>
+    {% endif %}
+
+    <a href="{{ url_for('main.home') }}" class="home-button">
+        Continue Shopping
+    </a>
+
+</div>
+
+</body>
+</html>

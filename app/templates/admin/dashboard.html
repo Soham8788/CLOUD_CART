@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | CloudCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 25px;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .admin-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+        }
+        .admin-card h3 {
+            color: #666;
+            font-size: 15px;
+        }
+        .admin-card p {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 12px 0 0;
+        }
+        .admin-links {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        .admin-links a {
+            padding: 13px 20px;
+            border-radius: 8px;
+            background: #222;
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<main class="admin-container">
+
+    <header class="admin-header">
+        <div>
+            <h1>CloudCart Admin</h1>
+            <p>Manage your store from one place.</p>
+        </div>
+        <a href="{{ url_for('main.home') }}">View Store</a>
+    </header>
+
+    <section class="admin-grid">
+        <div class="admin-card">
+            <h3>Total Products</h3>
+            <p>{{ total_products }}</p>
+        </div>
+
+        <div class="admin-card">
+            <h3>Total Categories</h3>
+            <p>{{ total_categories }}</p>
+        </div>
+
+        <div class="admin-card">
+            <h3>Total Orders</h3>
+            <p>{{ total_orders }}</p>
+        </div>
+
+        <div class="admin-card">
+            <h3>Total Customers</h3>
+            <p>{{ total_customers }}</p>
+        </div>
+    </section>
+
+    <nav class="admin-links">
+        <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('admin.categories') }}">Manage Categories</a>
+        <a href="{{ url_for('admin.products') }}">Manage Products</a>
+	<a href="{{ url_for('admin.orders') }}">View Orders</a>
+    </nav>
+
+</main>
+
+</body>
+</html>

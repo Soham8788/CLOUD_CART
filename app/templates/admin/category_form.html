@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Edit' if category else 'Add' }} Category | CloudCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .form-container {
+            max-width: 650px;
+            margin: 60px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+        }
+        .form-group { margin-bottom: 22px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: 600;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font: inherit;
+            box-sizing: border-box;
+        }
+        .form-group textarea { min-height: 130px; resize: vertical; }
+        .submit-btn {
+            background: #6554d9;
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        .error-message {
+            color: #b42318;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<main class="form-container">
+
+    <h1>{{ 'Edit Category' if category else 'Add New Category' }}</h1>
+    <p>Enter your category information below.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for type, message in messages %}
+            <p class="error-message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="name">Category Name</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                maxlength="120"
+                value="{{ category.name if category else '' }}"
+                placeholder="Example: Electronics"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea
+                id="description"
+                name="description"
+                placeholder="Describe this category..."
+            >{{ category.description if category and category.description else '' }}</textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">
+            {{ 'Update Category' if category else 'Create Category' }}
+        </button>
+    </form>
+
+    <p style="margin-top:25px">
+        <a href="{{ url_for('admin.categories') }}">← Back to Categories</a>
+    </p>
+
+</main>
+</body>
+</html>

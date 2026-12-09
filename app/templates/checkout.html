@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | CloudCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .checkout-wrapper {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .checkout-section {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 22px rgba(0,0,0,.06);
+            margin-bottom: 20px;
+        }
+
+        .checkout-section h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .address-option {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .address-option input {
+            margin-top: 5px;
+        }
+
+        .address-option:has(input:checked) {
+            border-color: #6c4ce4;
+            background: #f7f4ff;
+        }
+
+        .address-details {
+            line-height: 1.7;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 18px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .checkout-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: #6c4ce4;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .add-address-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #6c4ce4;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        @media(max-width:750px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="checkout-wrapper">
+
+    <h1>Checkout</h1>
+    <p>Review your delivery details and order before continuing.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('checkout.checkout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="checkout-layout">
+
+            <div>
+
+                <section class="checkout-section">
+                    <h2>1. Delivery Address</h2>
+
+                    {% for address in addresses %}
+                        <label class="address-option">
+
+                            <input
+                                type="radio"
+                                name="address_id"
+                                value="{{ address.id }}"
+                                {% if loop.first %}checked{% endif %}
+                                required
+                            >
+
+                            <div class="address-details">
+                                <strong>{{ address.full_name }}</strong><br>
+                                {{ address.phone }}<br>
+                                {{ address.address_line1 }}<br>
+
+                                {% if address.address_line2 %}
+                                    {{ address.address_line2 }}<br>
+                                {% endif %}
+
+                                {{ address.city }}, {{ address.state }}<br>
+                                {{ address.postal_code }}, {{ address.country }}
+
+                                {% if address.is_default %}
+                                    <br><strong>Default Address</strong>
+                                {% endif %}
+                            </div>
+
+                        </label>
+                    {% endfor %}
+
+                    <a class="add-address-link"
+                       href="{{ url_for('checkout.add_address') }}">
+                        + Add another delivery address
+                    </a>
+                </section>
+
+                <section class="checkout-section">
+                    <h2>2. Payment Method</h2>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method"
+                               value="UPI" required>
+                        UPI
+                    </label>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method"
+                               value="CARD">
+                        Debit / Credit Card (simulated)
+                    </label>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method"
+                               value="NET_BANKING">
+                        Net Banking (simulated)
+                    </label>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method"
+                               value="COD">
+                        Cash on Delivery
+                    </label>
+
+                    <p>
+                        <small>
+                            Online payment methods are for demonstration only.
+                            No actual payment will be processed.
+                        </small>
+                    </p>
+                </section>
+
+            </div>
+
+            <div>
+                <section class="checkout-section">
+                    <h2>3. Order Summary</h2>
+
+                    {% for item in items %}
+                        <div class="order-item">
+                            <div>
+                                <strong>{{ item.name }}</strong><br>
+                                <small>Quantity: {{ item.quantity }}</small>
+                            </div>
+
+                            <strong>
+                                ₹{{ "%.2f"|format(item.subtotal|float) }}
+                            </strong>
+                        </div>
+                    {% endfor %}
+
+                    <div class="order-total">
+                        <span>Total</span>
+                        <span>₹{{ "%.2f"|format(total|float) }}</span>
+                    </div>
+
+                    <button type="submit" class="checkout-button">
+                        Continue
+                    </button>
+
+                    <p style="text-align:center;">
+                        <a href="{{ url_for('cart.view_cart') }}">
+                            ← Return to Cart
+                        </a>
+                    </p>
+                </section>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+</body>
+</html>

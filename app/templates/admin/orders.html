@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Orders | CloudCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-container { max-width:1200px; margin:45px auto; padding:20px; }
+        .admin-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; }
+        .table-wrap { overflow-x:auto; margin-top:25px; }
+        table { width:100%; border-collapse:collapse; background:white; }
+        th,td { padding:14px; text-align:left; border-bottom:1px solid #eee; }
+        th { background:#f5f3ff; }
+        .status { font-weight:600; text-transform:capitalize; }
+        .message { margin-top:15px; padding:12px; background:#f3f0ff; border-radius:7px; }
+        .action-link { color:#6554d9; text-decoration:none; font-weight:600; }
+        .empty { text-align:center; padding:30px; }
+    </style>
+</head>
+<body>
+
+<main class="admin-container">
+
+    <header class="admin-header">
+        <div>
+            <h1>Manage Orders</h1>
+            <p>View and monitor customer orders.</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}">← Dashboard</a>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for type, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Payment Status</th>
+                    <th>Order Status</th>
+		    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+                    <td>₹{{ "%.2f"|format(order.final_amount) }}</td>
+                    <td>{{ order.payment_method or '-' }}</td>
+                    <td class="status">{{ order.payment_status or '-' }}</td>
+                    <td class="status">{{ order.order_status }}</td>
+                    <td>
+    		        <a class="action-link"
+       			   href="{{ url_for('admin.order_details', order_id=order.id) }}">
+        		    View Details
+    			</a>
+		    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty">No orders found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</main>
+</body>
+</html>

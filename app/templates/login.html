@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | CloudCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<main class="auth-container">
+    <div class="auth-card">
+        <a href="/" class="logo">Cloud<span>Cart.</span></a>
+
+        <h1>Welcome back</h1>
+        <p>Sign in to your CloudCart account.</p>
+
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Email address</label>
+            <input type="email" name="email"
+                   autocomplete="email" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   autocomplete="current-password" required>
+
+            <button type="submit" class="primary-btn">
+                Sign In
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            New to CloudCart? <a href="/register">Create account</a>
+        </p>
+    </div>
+</main>
+
+</body>
+</html>

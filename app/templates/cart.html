@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | CloudCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Cloud<span>Cart.</span></a>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/#products">Products</a>
+        <a href="/logout" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
+    </nav>
+    <form id="logout-form" action="/logout" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+</header>
+
+<main class="section">
+    <span class="eyebrow">YOUR SHOPPING BAG</span>
+    <h1>Shopping Cart</h1>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+
+    {% if items %}
+    <div class="cart-layout">
+        <div class="cart-items">
+            {% for item in items %}
+            <article class="cart-item">
+                <div class="cart-product-image">
+                    {% if item.image_key %}
+                    <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                    {% else %}
+                    C.
+                    {% endif %}
+                </div>
+
+                <div class="cart-product-info">
+                    <h3>{{ item.name }}</h3>
+                    <p>₹{{ "%.2f"|format(item.price) }}</p>
+                    <p>{{ item.stock_quantity }} available</p>
+
+                    <form action="{{ url_for('cart.update_cart', item_id=item.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="number" name="quantity"
+                               value="{{ item.quantity }}"
+                               min="1"
+                               max="{{ item.stock_quantity }}"
+                               required>
+                        <button type="submit">Update</button>
+                    </form>
+
+                    <form action="{{ url_for('cart.remove_cart_item', item_id=item.id) }}"
+                          method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="remove-btn">Remove</button>
+                    </form>
+                </div>
+
+                <strong>₹{{ "%.2f"|format(item.subtotal) }}</strong>
+            </article>
+            {% endfor %}
+        </div>
+
+        <aside class="cart-summary">
+            <h2>Order Summary</h2>
+            <div class="summary-line">
+                <span>Subtotal</span>
+                <strong>₹{{ "%.2f"|format(total) }}</strong>
+            </div>
+            <div class="summary-line">
+                <span>Shipping</span>
+                <span>Calculated at checkout</span>
+            </div>
+            <div class="summary-line total-line">
+                <span>Total</span>
+                <strong>₹{{ "%.2f"|format(total) }}</strong>
+            </div>
+            <a href="/checkout" class="primary-btn checkout-btn">
+                Proceed to Checkout
+            </a>
+        </aside>
+    </div>
+
+    {% else %}
+    <div class="empty-products">
+        <h2>Your cart is empty.</h2>
+        <p>Discover something you'll love.</p>
+        <a href="/#products" class="primary-btn">Continue Shopping</a>
+    </div>
+    {% endif %}
+</main>
+
+</body>
+</html>

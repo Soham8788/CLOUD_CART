@@ -1,0 +1,185 @@
+
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
+from database import get_db_connection
+from decimal import Decimal
+
+checkout_bp = Blueprint("checkout", __name__, url_prefix="/checkout")
+
+
+@checkout_bp.route("/", methods=["GET", "POST"])
+@login_required
+def checkout():
+    connection = None
+
+    try:
+        connection = get_db_connection()
+
+        with connection.cursor() as cursor:
+
+            # Fetch customer's saved addresses
+            cursor.execute("""
+                SELECT *
+                FROM addresses
+                WHERE user_id = %s
+                ORDER BY is_default DESC, created_at DESC
+            """, (current_user.id,))
+
+            addresses = cursor.fetchall()
+
+            # Fetch cart products
+            cursor.execute("""
+                SELECT
+                    ci.id AS cart_item_id,
+                    ci.quantity,
+                    p.id AS product_id,
+                    p.name,
+                    p.price,
+                    p.stock_quantity,
+                    p.status,
+                    (ci.quantity * p.price) AS subtotal
+                FROM cart_items ci
+                JOIN products p ON ci.product_id = p.id
+                WHERE ci.user_id = %s
+            """, (current_user.id,))
+
+            items = cursor.fetchall()
+
+        if not items:
+            flash("Your cart is empty.", "error")
+            return redirect(url_for("cart.view_cart"))
+
+        if not addresses:
+            flash("Please add a delivery address before checkout.", "info")
+            return redirect(url_for("checkout.add_address"))
+
+        total = sum(
+            (Decimal(str(item["subtotal"])) for item in items),
+            Decimal("0.00")
+        )
+
+        if request.method == "GET":
+            return render_template(
+                "checkout.html",
+                addresses=addresses,
+                items=items,
+                total=total
+            )
+
+        # Validate selected address and payment method
+        address_id = request.form.get("address_id", type=int)
+        payment_method = request.form.get("payment_method")
+
+        if not address_id:
+            flash("Please select a delivery address.", "error")
+            return redirect(url_for("checkout.checkout"))
+
+        if payment_method not in ["UPI", "CARD", "NET_BANKING", "COD"]:
+            flash("Invalid payment method.", "error")
+            return redirect(url_for("checkout.checkout"))
+
+        # Verify that address belongs to current customer
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT id
+                FROM addresses
+                WHERE id = %s AND user_id = %s
+            """, (address_id, current_user.id))
+
+            address = cursor.fetchone()
+
+        if not address:
+            flash("Invalid delivery address.", "error")
+            return redirect(url_for("checkout.checkout"))
+
+        flash(
+            "Checkout details received. Order processing will be enabled in the next step.",
+            "info"
+        )
+
+        return redirect(url_for("checkout.checkout"))
+
+    finally:
+        if connection:
+            connection.close()
+
+
+@checkout_bp.route("/address", methods=["GET", "POST"])
+@login_required
+def add_address():
+
+    if request.method == "POST":
+
+        full_name = request.form.get("full_name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        address_line1 = request.form.get("address_line1", "").strip()
+        address_line2 = request.form.get("address_line2", "").strip()
+        city = request.form.get("city", "").strip()
+        state = request.form.get("state", "").strip()
+        postal_code = request.form.get("postal_code", "").strip()
+        country = request.form.get("country", "India").strip()
+
+        required_fields = [
+            full_name,
+            phone,
+            address_line1,
+            city,
+            state,
+            postal_code,
+            country
+        ]
+
+        if not all(required_fields):
+            flash("Please complete all required address fields.", "error")
+            return redirect(url_for("checkout.add_address"))
+
+        connection = None
+
+        try:
+            connection = get_db_connection()
+
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    INSERT INTO addresses (
+                        user_id,
+                        full_name,
+                        phone,
+                        address_line1,
+                        address_line2,
+                        city,
+                        state,
+                        postal_code,
+                        country,
+                        is_default
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """, (
+                    current_user.id,
+                    full_name,
+                    phone,
+                    address_line1,
+                    address_line2 or None,
+                    city,
+                    state,
+                    postal_code,
+                    country,
+                    1
+                ))
+
+            connection.commit()
+
+            flash("Delivery address saved successfully.", "success")
+            return redirect(url_for("checkout.checkout"))
+
+        except Exception:
+            if connection:
+                connection.rollback()
+
+            flash("Unable to save delivery address.", "error")
+            return redirect(url_for("checkout.add_address"))
+
+        finally:
+            if connection:
+                connection.close()
+
+    return render_template("address.html")

@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details | CloudCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .container { max-width:1100px; margin:40px auto; padding:20px; }
+        .header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; }
+        .grid { display:grid; grid-template-columns:2fr 1fr; gap:22px; margin-top:25px; }
+        .card { background:white; padding:24px; border-radius:12px; box-shadow:0 4px 18px rgba(0,0,0,.06); margin-bottom:20px; }
+        .card h2 { margin-top:0; }
+        table { width:100%; border-collapse:collapse; }
+        th,td { padding:13px 8px; text-align:left; border-bottom:1px solid #eee; }
+        th { background:#f5f3ff; }
+        .amount { font-size:25px; font-weight:bold; color:#6554d9; }
+        .muted { color:#777; }
+        .back { color:#6554d9; text-decoration:none; }
+        .status { font-weight:600; text-transform:capitalize; }
+        @media(max-width:750px) { .grid { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+
+<main class="container">
+
+    <header class="header">
+        <div>
+            <h1>Order #{{ order.id }}</h1>
+            <p class="muted">
+                Placed on {{ order.created_at.strftime('%d %B %Y, %I:%M %p') }}
+            </p>
+        </div>
+        <a class="back" href="{{ url_for('admin.orders') }}">← Back to Orders</a>
+    </header>
+
+    <div class="grid">
+
+        <section>
+
+            <div class="card">
+                <h2>Customer Details</h2>
+                <p><strong>Name:</strong> {{ order.customer_name }}</p>
+                <p><strong>Email:</strong> {{ order.customer_email }}</p>
+                <p><strong>Recipient:</strong> {{ order.recipient_name or '-' }}</p>
+                <p><strong>Phone:</strong> {{ order.phone or '-' }}</p>
+            </div>
+
+            <div class="card">
+                <h2>Delivery Address</h2>
+                {% if order.address_line1 %}
+                    <p>{{ order.recipient_name }}</p>
+                    <p>{{ order.address_line1 }}</p>
+                    {% if order.address_line2 %}
+                        <p>{{ order.address_line2 }}</p>
+                    {% endif %}
+                    <p>{{ order.city }}, {{ order.state }}</p>
+                    <p>{{ order.postal_code }}, {{ order.country }}</p>
+                {% else %}
+                    <p class="muted">Address is no longer available.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>Ordered Products</h2>
+                <div style="overflow-x:auto">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.product_name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>₹{{ "%.2f"|format(item.unit_price) }}</td>
+                                <td>₹{{ "%.2f"|format(item.subtotal) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4">No items found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <aside>
+
+            <div class="card">
+                <h2>Order Summary</h2>
+                <p>Order Status:
+                    <span class="status">{{ order.order_status }}</span>
+                </p>
+                <hr>
+                <p>Subtotal: ₹{{ "%.2f"|format(order.total_amount) }}</p>
+                <p>Discount: ₹{{ "%.2f"|format(order.discount_amount) }}</p>
+                <hr>
+                <p>Final Amount</p>
+                <div class="amount">
+                    ₹{{ "%.2f"|format(order.final_amount) }}
+                </div>
+                
+<div class="card">
+    <h2>Update Order Status</h2>
+
+    <p>
+        Current Status:
+        <strong class="status">{{ order.order_status|capitalize }}</strong>
+    </p>
+
+    {% set next_statuses = {
+        'pending': ['confirmed', 'cancelled'],
+        'confirmed': ['processing', 'cancelled'],
+        'processing': ['shipped', 'cancelled'],
+        'shipped': ['delivered'],
+        'delivered': [],
+        'cancelled': []
+    } %}
+
+    {% set options = next_statuses.get(order.order_status, []) %}
+
+    {% if options %}
+    <form method="POST"
+          action="{{ url_for('admin.update_order_status', order_id=order.id) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label for="order_status">Next Status</label>
+
+        <select name="order_status" id="order_status" required
+                style="width:100%;padding:12px;margin:12px 0;border:1px solid #ddd;border-radius:7px;">
+
+            {% for status in options %}
+            <option value="{{ status }}">{{ status|capitalize }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit"
+                style="background:#6554d9;color:white;padding:12px 18px;border:0;border-radius:7px;cursor:pointer;">
+            Update Status
+        </button>
+    </form>
+    {% else %}
+        <p class="muted">This order has reached a final status.</p>
+    {% endif %}
+</div>
+
+            </div>
+
+            <div class="card">
+                <h2>Payment Details</h2>
+                {% for payment in payments %}
+                    <p><strong>Method:</strong> {{ payment.payment_method }}</p>
+                    <p><strong>Status:</strong>
+                        <span class="status">{{ payment.payment_status }}</span>
+                    </p>
+                    <p><strong>Amount:</strong> ₹{{ "%.2f"|format(payment.amount) }}</p>
+                    <p><strong>Reference:</strong></p>
+                    <p style="overflow-wrap:anywhere">{{ payment.transaction_reference or '-' }}</p>
+                    <hr>
+                {% else %}
+                    <p class="muted">No payment record found.</p>
+                {% endfor %}
+            </div>
+
+        </aside>
+
+    </div>
+
+</main>
+</body>
+</html>

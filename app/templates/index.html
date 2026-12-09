@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover products and enjoy a seamless shopping experience at CloudCart.">
+    <title>CloudCart | Online Shopping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Cloud<span>Cart.</span></a>
+
+    <form class="search" action="/" method="GET">
+        <input type="search"
+       name="q"
+       value="{{ search_query }}"
+       placeholder="Search products...">
+        <button type="submit">Search</button>
+    </form>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="#categories">Categories</a>
+        <a href="#products">Products</a>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.account') }}">Account</a>
+        {% else %}
+        <a href="{{ url_for('main.login') }}">Account</a>
+        {% endif %}
+        <a href="/cart" class="cart-link">Cart</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="hero-content">
+            <span class="eyebrow">WELCOME TO CLOUDCART</span>
+            <h1>Shopping made<br>simple and better.</h1>
+            <p>Discover products you'll love, all in one place.</p>
+            <a href="#products" class="primary-btn">Explore Products →</a>
+        </div>
+        <div class="hero-decoration">
+            <div class="hero-circle">C.</div>
+        </div>
+    </section>
+
+    <section class="section" id="categories">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">EXPLORE</span>
+                <h2>Shop by category</h2>
+            </div>
+        </div>
+
+        <div class="category-grid">
+            {% for category in categories %}
+            <a href="/category/{{ category.id }}" class="category-card">
+                <span class="category-icon">✦</span>
+                <h3>{{ category.name }}</h3>
+                <p>{{ category.description or 'Explore collection' }}</p>
+            </a>
+            {% else %}
+            <p class="empty-message">Our collections are being prepared.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section" id="products">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">OUR COLLECTION</span>
+                <h2>Featured products</h2>
+            </div>
+            <span class="product-count">{{ products|length }} products</span>
+        </div>
+
+        <div class="product-grid">
+            {% for product in products %}
+            <article class="product-card">
+                <a href="/product/{{ product.id }}" class="product-image">
+                    {% if product.image_key %}
+                    <img src="{{ product.image_url }}"
+                         alt="{{ product.name }}"
+                         loading="lazy">
+                    {% else %}
+                    <div class="image-placeholder">C.</div>
+                    {% endif %}
+                </a>
+
+                <div class="product-info">
+                    <span class="product-category">
+                        {{ product.category_name or 'Collection' }}
+                    </span>
+                    <h3>
+                        <a href="/product/{{ product.id }}">
+                            {{ product.name }}
+                        </a>
+                    </h3>
+                    <p class="product-description">
+                        {{ product.description or 'Discover this product.' }}
+                    </p>
+                    <div class="product-bottom">
+                        <strong>₹{{ "%.2f"|format(product.price) }}</strong>
+                        <a href="/product/{{ product.id }}" class="view-btn">
+                            View →
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% else %}
+            <div class="empty-products">
+                <div class="empty-icon">✦</div>
+                <h3>Something exciting is coming.</h3>
+                <p>Our products will appear here once they're added to the store.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="newsletter">
+        <span class="eyebrow">CLOUDCART EXPERIENCE</span>
+        <h2>Everything you need.<br>One shopping destination.</h2>
+        <p>Explore a better way to shop online.</p>
+    </section>
+</main>
+
+<footer>
+    <a href="/" class="logo">Cloud<span>Cart.</span></a>
+    <p>© 2026 CloudCart. All rights reserved.</p>
+    <p>Your shopping experience starts here.</p>
+</footer>
+
+</body>
+</html>

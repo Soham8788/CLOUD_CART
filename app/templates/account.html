@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account | CloudCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .account-container {
+            max-width: 1150px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+        .account-header {
+            background: #172554;
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+        .account-header h1 { margin: 0 0 8px; }
+        .account-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 22px;
+        }
+        .account-sidebar, .account-section {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 22px;
+        }
+        .account-sidebar a {
+            display: block;
+            padding: 12px;
+            color: #334155;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-bottom: 5px;
+        }
+        .account-sidebar a:hover { background: #eff6ff; }
+        .account-section { margin-bottom: 20px; }
+        .account-section h2 {
+            font-size: 20px;
+            margin-top: 0;
+            margin-bottom: 18px;
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        .detail-label {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+        .detail-value { font-weight: 600; color: #172554; }
+        .account-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .account-table th, .account-table td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+        .account-table th { color: #64748b; font-size: 13px; }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .address-card {
+            border: 1px solid #e5e7eb;
+            padding: 15px;
+            border-radius: 9px;
+            margin-bottom: 12px;
+        }
+        .default-label {
+            color: #15803d;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .wishlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 15px;
+        }
+        .wishlist-card {
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            border-radius: 9px;
+        }
+        .wishlist-card img {
+            width: 100%;
+            height: 135px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+        .signout-btn {
+            display: block;
+            padding: 12px;
+            color: #dc2626 !important;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+        .signout-btn:hover { background: #fef2f2; }
+        .empty-account {
+            color: #64748b;
+            padding: 15px 0;
+        }
+        @media(max-width: 700px) {
+            .account-layout { grid-template-columns: 1fr; }
+            .profile-grid { grid-template-columns: 1fr; }
+            .account-table { font-size: 13px; }
+            .account-table th, .account-table td { padding: 10px 6px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Cloud<span>Cart.</span></a>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart">Cart</a>
+        <a href="{{ url_for('main.account') }}">Account</a>
+    </nav>
+</header>
+
+<main class="account-container">
+
+    <section class="account-header">
+        <h1>Hello, {{ profile.full_name }}!</h1>
+        <p>Welcome to your CloudCart account dashboard.</p>
+    </section>
+
+    <div class="account-layout">
+
+        <aside class="account-sidebar">
+            <a href="#profile">👤 My Profile</a>
+            <a href="#orders">📦 My Orders</a>
+            <a href="#addresses">📍 Saved Addresses</a>
+            <a href="#wishlist">❤️ My Wishlist</a>
+            <a href="#security">🔒 Account Security</a>
+
+            <form action="{{ url_for('main.logout') }}" method="POST"
+                  onsubmit="return confirm('Are you sure you want to sign out?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="signout-btn"
+                        style="width:100%;text-align:left;background:none;border:0;cursor:pointer;font-size:15px;">
+                    ↪ Sign Out
+                </button>
+            </form>
+        </aside>
+
+        <div class="account-content">
+
+            <section class="account-section" id="profile">
+                <h2>My Profile</h2>
+                <div class="profile-grid">
+                    <div>
+                        <div class="detail-label">Full Name</div>
+                        <div class="detail-value">{{ profile.full_name }}</div>
+                    </div>
+                    <div>
+                        <div class="detail-label">Email Address</div>
+                        <div class="detail-value">{{ profile.email }}</div>
+                    </div>
+                    <div>
+                        <div class="detail-label">Phone Number</div>
+                        <div class="detail-value">{{ profile.phone or 'Not provided' }}</div>
+                    </div>
+                    <div>
+                        <div class="detail-label">Customer ID</div>
+                        <div class="detail-value">#{{ profile.id }}</div>
+                    </div>
+                    <div>
+                        <div class="detail-label">Member Since</div>
+                        <div class="detail-value">
+                            {{ profile.created_at.strftime('%d %b %Y') if profile.created_at else 'N/A' }}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="account-section" id="orders">
+                <h2>My Orders</h2>
+                {% if orders %}
+                <div style="overflow-x:auto;">
+                    <table class="account-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+                                <td>₹{{ "%.2f"|format(order.final_amount) }}</td>
+                                <td>
+                                    <span class="status-badge">
+                                        {{ order.order_status|capitalize }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="empty-account">You haven't placed any orders yet.</p>
+                {% endif %}
+            </section>
+
+            <section class="account-section" id="addresses">
+                <h2>Saved Addresses</h2>
+                {% if addresses %}
+                    {% for address in addresses %}
+                    <div class="address-card">
+                        <strong>{{ address.full_name }}</strong>
+                        {% if address.is_default %}
+                        <span class="default-label"> · DEFAULT</span>
+                        {% endif %}
+                        <p>{{ address.phone }}</p>
+                        <p>
+                            {{ address.address_line1 }}
+                            {% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}
+                        </p>
+                        <p>
+                            {{ address.city }}, {{ address.state }} -
+                            {{ address.postal_code }}, {{ address.country }}
+                        </p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <p class="empty-account">No saved addresses found.</p>
+                {% endif %}
+            </section>
+
+            <section class="account-section" id="wishlist">
+                <h2>My Wishlist</h2>
+                {% if wishlist %}
+                <div class="wishlist-grid">
+                    {% for item in wishlist %}
+                    <div class="wishlist-card">
+                        {% if item.image_url %}
+                        <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                        {% else %}
+                        <div style="height:135px;display:grid;place-items:center;">No image</div>
+                        {% endif %}
+                        <strong>{{ item.name }}</strong>
+                        <p>₹{{ "%.2f"|format(item.price) }}</p>
+                        <small>{{ item.status|capitalize }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-account">Your wishlist is currently empty.</p>
+                {% endif %}
+            </section>
+
+            <section class="account-section" id="security">
+                <h2>Account Security</h2>
+                <p>Keep your CloudCart account secure.</p>
+                <p class="empty-account">
+                    Password management will be available here in the next update.
+                </p>
+            </section>
+
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

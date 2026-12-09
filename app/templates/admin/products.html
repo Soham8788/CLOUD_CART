@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products | CloudCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-container { max-width:1200px; margin:45px auto; padding:20px; }
+        .admin-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; }
+        .table-wrap { overflow-x:auto; margin-top:25px; }
+        table { width:100%; border-collapse:collapse; background:white; }
+        th,td { padding:14px; text-align:left; border-bottom:1px solid #eee; }
+        th { background:#f5f3ff; }
+        .product-image { width:65px; height:65px; object-fit:cover; border-radius:8px; }
+        .primary-btn { background:#6554d9; color:white; padding:12px 18px; border-radius:7px; text-decoration:none; }
+        .action-link { color:#6554d9; text-decoration:none; margin-right:10px; }
+        .delete-btn { background:#dc3545; color:white; border:0; padding:8px 12px; border-radius:6px; cursor:pointer; }
+        .message { margin-top:15px; padding:12px; background:#f3f0ff; border-radius:7px; }
+        .status { font-weight:600; }
+    </style>
+</head>
+<body>
+
+<main class="admin-container">
+
+    <header class="admin-header">
+        <div>
+            <h1>Manage Products</h1>
+            <p>Add, update and manage your store inventory.</p>
+        </div>
+
+        <a class="primary-btn" href="{{ url_for('admin.add_product') }}">
+            + Add Product
+        </a>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for type, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Image</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>{{ product.id }}</td>
+
+                    <td>
+                        {% if product.image_url %}
+                            <img src="{{ product.image_url }}"
+                                 class="product-image"
+                                 alt="{{ product.name }}">
+                        {% else %}
+                            No image
+                        {% endif %}
+                    </td>
+
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.category_name or '-' }}</td>
+                    <td>₹{{ "%.2f"|format(product.price) }}</td>
+                    <td>{{ product.stock_quantity }}</td>
+                    <td class="status">{{ product.status }}</td>
+
+                    <td>
+                        <a class="action-link"
+                           href="{{ url_for('admin.edit_product', product_id=product.id) }}">
+                            Edit
+                        </a>
+
+                        <form method="POST"
+                              action="{{ url_for('admin.delete_product', product_id=product.id) }}"
+                              style="display:inline"
+                              onsubmit="return confirm('Delete this product?')">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit" class="delete-btn">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="8">No products have been added yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p style="margin-top:25px">
+        <a href="{{ url_for('admin.dashboard') }}">← Back to Dashboard</a>
+    </p>
+
+</main>
+</body>
+</html>
